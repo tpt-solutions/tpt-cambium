@@ -7,6 +7,9 @@ use std::sync::Arc;
 use tokio::net::UdpSocket;
 use tokio::sync::Mutex;
 
+/// A pending (store-and-forward) frame: destination address and serialized bytes.
+type OutboxEntry = (SocketAddr, Vec<u8>);
+
 /// UDP datagram transport with a store-and-forward outbox.
 ///
 /// When a send fails (peer unreachable / partitioned), the frame is queued and
@@ -14,12 +17,14 @@ use tokio::sync::Mutex;
 /// delivered on reconnect.
 pub struct UdpTransport {
     socket: UdpSocket,
-    outbox: Arc<Mutex<VecDeque<(SocketAddr, Vec<u8>)>>>,
+    outbox: Arc<Mutex<VecDeque<OutboxEntry>>>,
 }
 
 impl UdpTransport {
     pub async fn bind(addr: &str) -> Result<Self> {
-        let socket = UdpSocket::bind(addr).await.context("bind transport socket")?;
+        let socket = UdpSocket::bind(addr)
+            .await
+            .context("bind transport socket")?;
         Ok(Self {
             socket,
             outbox: Arc::new(Mutex::new(VecDeque::new())),

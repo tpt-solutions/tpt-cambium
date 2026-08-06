@@ -6,7 +6,7 @@
 //! proves possession of its private key without transmitting it.
 
 use crate::error::Result;
-use crate::identity::{KeyPair, NodeId, verify_detached};
+use crate::identity::{verify_detached, KeyPair, NodeId};
 use rand::rngs::OsRng;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
@@ -34,7 +34,12 @@ impl TrustStore {
     pub fn add(&mut self, node_id: NodeId, public_hex: String, label: String, trusted: bool) {
         self.peers.insert(
             node_id,
-            PeerTrust { node_id, public_hex, label, trusted },
+            PeerTrust {
+                node_id,
+                public_hex,
+                label,
+                trusted,
+            },
         );
     }
 
@@ -76,8 +81,8 @@ pub fn verify_challenge(
     if !peer.trusted {
         return Ok(false);
     }
-    let pub_bytes = hex::decode(&peer.public_hex)
-        .map_err(|e| crate::error::Error::Encoding(e.to_string()))?;
+    let pub_bytes =
+        hex::decode(&peer.public_hex).map_err(|e| crate::error::Error::Encoding(e.to_string()))?;
     let mut pk = [0u8; 32];
     if pub_bytes.len() != 32 {
         return Ok(false);

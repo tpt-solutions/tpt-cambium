@@ -7,11 +7,11 @@ use crate::discovery::UdpDiscovery;
 use crate::gossip::{self, Gossip};
 use crate::transport::UdpTransport;
 use crate::types::Peer;
+use anyhow::Context;
 use anyhow::Result;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use anyhow::Context;
 use tokio::sync::Mutex;
 use tpt_cambium_core::identity::{KeyPair, NodeId};
 use tpt_cambium_core::sync::CrdtMap;
@@ -35,7 +35,8 @@ impl MeshNode {
     ) -> Result<Arc<Self>> {
         let discovery = UdpDiscovery::new(discovery_bind, discovery_broadcast).await?;
         let transport = Arc::new(UdpTransport::bind(transport_bind).await?);
-        let gossip_broadcast: SocketAddr = gossip_broadcast.parse().context("parse gossip broadcast")?;
+        let gossip_broadcast: SocketAddr =
+            gossip_broadcast.parse().context("parse gossip broadcast")?;
         let node_id = identity.node_id();
         let gossip = Gossip::new(transport.clone(), gossip_broadcast, node_id);
         Ok(Arc::new(Self {

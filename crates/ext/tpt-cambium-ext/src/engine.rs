@@ -31,6 +31,11 @@ impl Engine {
         Engine { policy }
     }
 
+    /// The capability policy this engine enforces.
+    pub fn policy(&self) -> &CapabilitySet {
+        &self.policy
+    }
+
     /// Ensure every requested capability is within the granted policy.
     pub fn validate(&self, ext: &Extension) -> Result<()> {
         let requested = CapabilitySet::from_strings(ext.capabilities.clone());
@@ -56,7 +61,11 @@ impl Engine {
             let need = ActionKind::parse(&rule.action)
                 .map(|k| k.required_cap().as_str().to_string())
                 .unwrap_or_else(|| "UNKNOWN".to_string());
-            let _ = writeln!(out, "  {i}. on '{}' -> {} (needs {need})", rule.on, rule.action);
+            let _ = writeln!(
+                out,
+                "  {i}. on '{}' -> {} (needs {need})",
+                rule.on, rule.action
+            );
         }
         out
     }
@@ -83,12 +92,20 @@ impl Engine {
 fn execute(kind: ActionKind, rule: &Rule, host: &mut dyn HostAction) -> Result<()> {
     match kind {
         ActionKind::Propose => {
-            let title = rule.args.get("title").cloned().unwrap_or_else(|| rule.on.clone());
+            let title = rule
+                .args
+                .get("title")
+                .cloned()
+                .unwrap_or_else(|| rule.on.clone());
             let body = rule.args.get("body").cloned().unwrap_or_default();
             host.propose(&title, &body);
         }
         ActionKind::Ingest => {
-            let organ = rule.args.get("organ").cloned().unwrap_or_else(|| "grid".into());
+            let organ = rule
+                .args
+                .get("organ")
+                .cloned()
+                .unwrap_or_else(|| "grid".into());
             let payload = rule.args.get("payload").cloned().unwrap_or_default();
             host.ingest(&organ, payload.as_bytes());
         }

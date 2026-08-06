@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name = "sun-load-shed"
+version = "0.1.0"
+capabilities = ["control-organ"]
+
+[[rules]]
+on = "organ.grid.update"
+action = "set-load-shed"
+args = { frac = "0.4" }

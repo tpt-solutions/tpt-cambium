@@ -8,7 +8,7 @@
 //! version = "0.1.0"
 //! capabilities = ["control-organ", "ingest-organ"]
 //!
-//! [[rule]]
+//! [[rules]]
 //! on = "organ.grid.update"
 //! action = "set-load-shed"
 //! args = { frac = "0.4" }
@@ -77,14 +77,25 @@ impl ActionKind {
             ActionKind::Shell => Capability::Shell,
         }
     }
+
+    /// The DSL action string this variant maps to.
+    pub fn as_action_str(&self) -> &'static str {
+        match self {
+            ActionKind::Propose => "propose",
+            ActionKind::Ingest => "ingest",
+            ActionKind::SetLoadShed => "set-load-shed",
+            ActionKind::EmitBeacon => "emit-beacon",
+            ActionKind::Http => "http",
+            ActionKind::Shell => "shell",
+        }
+    }
 }
 
 impl Extension {
     /// Parse a declarative extension from TOML.
     pub fn from_toml(s: &str) -> Result<Self> {
-        let ext: Extension = toml::from_str(s).map_err(|e| {
-            tpt_cambium_core::error::Error::Encoding(e.to_string())
-        })?;
+        let ext: Extension = toml::from_str(s)
+            .map_err(|e| tpt_cambium_core::error::Error::Encoding(e.to_string()))?;
         if ext.name.trim().is_empty() {
             return Err(tpt_cambium_core::error::Error::Encoding(
                 "extension name is required".into(),
@@ -95,12 +106,18 @@ impl Extension {
 
     /// Capabilities this extension requests, valid or not.
     pub fn requested_caps(&self) -> Vec<Capability> {
-        self.capabilities.iter().filter_map(|c| Capability::parse(c)).collect()
+        self.capabilities
+            .iter()
+            .filter_map(|c| Capability::parse(c))
+            .collect()
     }
 
     /// Resolve each rule's action to a concrete [`ActionKind`]; `None` for
     /// unknown actions.
     pub fn actions(&self) -> Vec<Option<ActionKind>> {
-        self.rules.iter().map(|r| ActionKind::parse(&r.action)).collect()
+        self.rules
+            .iter()
+            .map(|r| ActionKind::parse(&r.action))
+            .collect()
     }
 }

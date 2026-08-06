@@ -16,7 +16,7 @@ pub mod capability;
 pub mod dsl;
 pub mod engine;
 
-pub use author::{Author, PendingApproval};
+pub use author::{Author, HostOp, PendingApproval, Rung};
 pub use capability::{Capability, CapabilitySet};
 pub use dsl::Extension;
 pub use engine::{Engine, HostAction};

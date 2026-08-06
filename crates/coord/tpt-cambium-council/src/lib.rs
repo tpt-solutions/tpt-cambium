@@ -72,6 +72,10 @@ impl Council {
     }
 
     pub fn list_open(&self) -> Vec<Proposal> {
-        self.proposals.values().filter(|p| p.open).cloned().collect()
+        self.proposals
+            .values()
+            .filter(|p| p.open)
+            .cloned()
+            .collect()
     }
 }

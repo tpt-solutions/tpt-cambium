@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-use tpt_cambium_core::identity::NodeId;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -8,6 +7,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::UdpSocket;
 use tokio::sync::Mutex;
+use tpt_cambium_core::identity::NodeId;
 
 pub const DEFAULT_BEACON_PORT: u16 = 4747;
 pub const BEACON_PERIOD: Duration = Duration::from_secs(3);
@@ -27,7 +27,9 @@ pub struct UdpDiscovery {
 
 impl UdpDiscovery {
     pub async fn new(bind: &str, broadcast: &str) -> Result<Arc<Self>> {
-        let socket = UdpSocket::bind(bind).await.context("bind discovery socket")?;
+        let socket = UdpSocket::bind(bind)
+            .await
+            .context("bind discovery socket")?;
         socket.set_broadcast(true).ok();
         let broadcast_addr: SocketAddr = broadcast.parse().context("parse broadcast address")?;
         Ok(Arc::new(Self {
@@ -46,8 +48,15 @@ impl UdpDiscovery {
         let sender = {
             let me = self.clone();
             tokio::spawn(async move {
-                let local = me.socket.local_addr().map(|a| a.to_string()).unwrap_or_default();
-                let beacon = Beacon { node_id: self_node, addr: local };
+                let local = me
+                    .socket
+                    .local_addr()
+                    .map(|a| a.to_string())
+                    .unwrap_or_default();
+                let beacon = Beacon {
+                    node_id: self_node,
+                    addr: local,
+                };
                 let buf = serde_json::to_vec(&beacon).unwrap_or_default();
                 loop {
                     let _ = me.socket.send_to(&buf, me.broadcast_addr).await;

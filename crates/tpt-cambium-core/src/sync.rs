@@ -126,6 +126,10 @@ mod tests {
         let mut m2 = CrdtMap::new();
 
         m1.set("sun", b"up".to_vec(), a);
+        // Bump m2's clock first so its "sun" write is strictly newer (higher
+        // lamport) than m1's, making the winner deterministic rather than a
+        // NodeId tiebreak.
+        m2.set("__pad", b"x".to_vec(), b);
         m2.set("sun", b"down".to_vec(), b); // higher lamport -> wins
         m2.set("water", b"low".to_vec(), b);
 

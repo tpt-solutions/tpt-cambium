@@ -5,8 +5,8 @@
 //! `serve` subcommand both call [`run_http`]; the daemon hosts the `Node`
 //! in-process and this server is the wire format in front of it.
 
-use axum::extract::{Path, Query, State};
 use axum::extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade};
+use axum::extract::{Path, Query, State};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -18,7 +18,7 @@ use tokio::sync::Mutex;
 
 use tpt_cambium_council::Vote;
 
-use crate::node::{Node, parse_node_id};
+use crate::node::{parse_node_id, Node};
 
 pub type AppState = Arc<Mutex<Node>>;
 
@@ -116,7 +116,10 @@ async fn archive_search(
 ) -> impl IntoResponse {
     let node = state.lock().await;
     let docs = node.archive_query(&q.q);
-    let titles: Vec<Value> = docs.iter().map(|d| json!({ "id": d.id, "title": d.title })).collect();
+    let titles: Vec<Value> = docs
+        .iter()
+        .map(|d| json!({ "id": d.id, "title": d.title }))
+        .collect();
     Json(json!({ "results": titles }))
 }
 
@@ -142,7 +145,10 @@ async fn coordination(State(state): State<AppState>) -> impl IntoResponse {
     Json(json!({ "coordination": node.snapshot().await.coordination }))
 }
 
-async fn propose(State(state): State<AppState>, Json(req): Json<ProposeRequest>) -> impl IntoResponse {
+async fn propose(
+    State(state): State<AppState>,
+    Json(req): Json<ProposeRequest>,
+) -> impl IntoResponse {
     let mut node = state.lock().await;
     match node.propose(&req.id, &req.title, &req.body) {
         Ok(()) => Json(json!({ "ok": true })),
@@ -214,7 +220,9 @@ async fn handle_ws(socket: WebSocket, state: AppState) {
         if let WsMessage::Text(prompt) = msg {
             let reply = {
                 let node = state.lock().await;
-                node.ask(&prompt).await.unwrap_or_else(|e| format!("error: {e}"))
+                node.ask(&prompt)
+                    .await
+                    .unwrap_or_else(|e| format!("error: {e}"))
             };
             if sender.send(WsMessage::Text(reply)).await.is_err() {
                 break;

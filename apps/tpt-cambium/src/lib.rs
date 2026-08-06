@@ -10,7 +10,5 @@ pub mod node;
 pub mod server;
 
 pub use host::{Host, HostConfig, MeshConfig};
-pub use node::{
-    parse_node_id, CoordinationSnapshot, Node, NodeSnapshot, OrganSnapshot,
-};
+pub use node::{parse_node_id, CoordinationSnapshot, Node, NodeSnapshot, OrganSnapshot};
 pub use server::run_http;

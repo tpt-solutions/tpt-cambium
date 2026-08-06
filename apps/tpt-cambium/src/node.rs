@@ -10,11 +10,11 @@ use anyhow::{anyhow, Result};
 use serde::Serialize;
 use std::sync::Arc;
 
-use tpt_cambium_beacon::{Beacon, MutualAidRequest};
+use tpt_cambium_beacon::{Beacon, Broadcast, JsonBroadcast, MutualAidRequest};
 use tpt_cambium_core::identity::{KeyPair, NodeId};
 use tpt_cambium_core::trust::TrustStore;
 use tpt_cambium_core::types::Timestamp;
-use tpt_cambium_fed::ExchangeEnvelope;
+use tpt_cambium_fed::{ExchangeEnvelope, ExchangeKind, Federation};
 use tpt_cambium_mesh::MeshNode;
 
 use tpt_cambium_clinic::{AttachVision as _, Clinic, ClinicReading, ClinicState, Ingest as _};
@@ -82,6 +82,7 @@ pub struct Node {
     pub council: Council,
     pub hive: Hive,
     pub ledger: Ledger,
+    pub federation: Federation,
 }
 
 impl Node {
@@ -89,6 +90,7 @@ impl Node {
     /// discovery + listener tasks on the current tokio runtime).
     pub async fn open(config: &HostConfig) -> Result<Node> {
         let host = Host::open(config)?;
+        let self_node = host.node_id();
         let mesh = if let Some(m) = &config.mesh {
             let identity: KeyPair = host.identity.clone();
             let node = MeshNode::new(
@@ -118,6 +120,7 @@ impl Node {
             council: Council::new(),
             hive: Hive::new(),
             ledger: Ledger::new(),
+            federation: Federation::new(self_node),
         })
     }
 
@@ -179,12 +182,13 @@ impl Node {
     /// Wire EYES vision into the repair organ (Phase 4).
     pub fn attach_patch_inspection(&mut self, item: &str, image: &[u8]) -> Result<()> {
         let report = self.host.eyes.analyze(image)?;
-        self.patch.record_inspection(tpt_cambium_patch::InspectionResult {
-            item: item.to_string(),
-            condition: report.summary,
-            recommended_fix: None,
-            updated: Timestamp::now(),
-        })?;
+        self.patch
+            .record_inspection(tpt_cambium_patch::InspectionResult {
+                item: item.to_string(),
+                condition: report.summary,
+                recommended_fix: None,
+                updated: Timestamp::now(),
+            })?;
         Ok(())
     }
 
@@ -276,7 +280,11 @@ impl Node {
         }
     }
 
-    pub fn pack_exchange(&self, kind: tpt_cambium_fed::ExchangeKind, payload: Vec<u8>) -> ExchangeEnvelope {
+    pub fn pack_exchange(
+        &self,
+        kind: tpt_cambium_fed::ExchangeKind,
+        payload: Vec<u8>,
+    ) -> ExchangeEnvelope {
         ExchangeEnvelope {
             from: self.node_id(),
             to: None,
@@ -285,16 +293,45 @@ impl Node {
         }
     }
 
+    // --- Federation (Phase 7) -------------------------------------------------
+
+    /// Trust a remote community/node for cross-node exchange.
+    pub fn trust_allow(&mut self, id: &NodeId) {
+        self.federation.trust_policy().allow(*id);
+    }
+
+    /// Pack an exchange envelope (refusing to send to untrusted peers in strict
+    /// mode) and return the wire bytes.
+    pub fn federation_send(
+        &self,
+        kind: ExchangeKind,
+        payload: Vec<u8>,
+        to: Option<NodeId>,
+    ) -> Option<Vec<u8>> {
+        let env = self.federation.envelope(to, kind, payload);
+        self.federation.send(&env)
+    }
+
+    /// Receive and authorize a packed envelope from a remote community.
+    pub fn federation_receive(&self, bytes: &[u8]) -> Option<ExchangeEnvelope> {
+        self.federation.receive(bytes)
+    }
+
+    /// Frame a beacon for long-range relay.
+    pub fn beacon_emit(&self, beacon: &Beacon) -> Vec<u8> {
+        JsonBroadcast.emit(beacon)
+    }
+
+    /// Decode a relayed beacon.
+    pub fn beacon_decode(&self, bytes: &[u8]) -> Option<Beacon> {
+        JsonBroadcast.decode(bytes)
+    }
+
     // --- Snapshot -----------------------------------------------------------
 
     pub async fn snapshot(&self) -> NodeSnapshot {
         let peers = match &self.mesh {
-            Some(m) => m
-                .peers()
-                .await
-                .into_iter()
-                .map(|p| p.id.to_hex())
-                .collect(),
+            Some(m) => m.peers().await.into_iter().map(|p| p.id.to_hex()).collect(),
             None => Vec::new(),
         };
         let open = self.council.list_open();

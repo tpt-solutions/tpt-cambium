@@ -30,7 +30,11 @@ pub struct Gossip {
 
 impl Gossip {
     pub fn new(transport: Arc<UdpTransport>, broadcast: SocketAddr, self_node: NodeId) -> Self {
-        Gossip { transport, broadcast, self_node }
+        Gossip {
+            transport,
+            broadcast,
+            self_node,
+        }
     }
 
     /// Broadcast the full local state (small for a seed node; delta-sync lands

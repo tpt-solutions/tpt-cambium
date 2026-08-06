@@ -12,13 +12,11 @@ use tpt_cambium::{run_http, HostConfig, Node};
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
 
-    let addr = std::env::var("CAMBIUM_GATEWAY_ADDR")
-        .unwrap_or_else(|_| "0.0.0.0:8080".into());
+    let addr = std::env::var("CAMBIUM_GATEWAY_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
 
     let config = HostConfig::default();
     let node = Node::open(&config).await?;
