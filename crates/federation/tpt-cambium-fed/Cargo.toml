@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-cambium-fed"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Federation: inter-community node exchange protocol for TPT Cambium."
+
+[dependencies]
+serde = { workspace = true }
+tpt-cambium-core = { workspace = true }

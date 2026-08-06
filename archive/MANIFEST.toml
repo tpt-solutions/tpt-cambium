@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# TPT Cambium seed Archive manifest (content-addressed).
+# Knowledge blobs live under archive/content/ and are NOT committed to git.
+
+# [[artifact]]
+# name    = "seed-survival-basics"
+# sha256  = "0000000000000000000000000000000000000000000000000000000000000000"
+# size    = 0
+# source  = ""
+# role    = "kb"

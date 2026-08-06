@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# cargo-deny configuration — license + dependency policy for TPT Cambium.
+# Run with: cargo deny check
+# See https://embarkstudios.github.io/cargo-deny/
+
+[advisories]
+version = 2
+yanked = "warn"
+ignore = []
+
+[licenses]
+version = 2
+# Project is dual MIT OR Apache-2.0. We only allow dependencies that are
+# compatible with that (permissive copyleft at most). Anything GPL/AGPL would
+# force the whole stack into a license conflict and is rejected.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Zlib",
+    "CC0-1.0",
+    "MPL-2.0",
+    "OpenSSL",
+    "LicenseRef-ring",
+]
+confidence-threshold = 0.8
+exceptions = []
+
+[bans]
+version = 1
+multiple-versions = "warn"
+wildcards = "allow"
+highlight = "all"
+
+[sources]
+version = 1
+# Only crates.io is permitted. No git dependencies, no custom registries — keeps
+# the supply chain auditable and offline-reproducible.
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

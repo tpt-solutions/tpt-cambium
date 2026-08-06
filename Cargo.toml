@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[workspace]
+resolver = "2"
+
+# Frontend (Leptos -> wasm32) and firmware (no_std) are intentionally excluded
+# from the main workspace: they need their own targets (wasm32-unknown-unknown,
+# riscv32imc-esp-espidf, riscv32imac-unknown-none-elf) and are built via `just`.
+members = [
+    "crates/tpt-cambium-core",
+    "crates/tpt-cambium-mesh",
+    "crates/tpt-cambium-intel",
+    "crates/tpt-cambium-archive",
+    "crates/domains/tpt-cambium-grid",
+    "crates/domains/tpt-cambium-well",
+    "crates/domains/tpt-cambium-garden",
+    "crates/domains/tpt-cambium-forge",
+    "crates/domains/tpt-cambium-clinic",
+    "crates/domains/tpt-cambium-patch",
+    "crates/coord/tpt-cambium-council",
+    "crates/coord/tpt-cambium-hive",
+    "crates/coord/tpt-cambium-ledger",
+    "crates/federation/tpt-cambium-fed",
+    "crates/federation/tpt-cambium-beacon",
+    "apps/tpt-cambium",
+    "apps/tpt-cambium-gateway",
+    "apps/tpt-cambium-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["TPT Solutions"]
+repository = "https://github.com/tpt-solutions/tpt-cambium"
+rust-version = "1.85"
+
+[workspace.dependencies]
+tpt-cambium-core = { path = "crates/tpt-cambium-core" }
+tpt-cambium-mesh = { path = "crates/tpt-cambium-mesh" }
+tpt-cambium-intel = { path = "crates/tpt-cambium-intel" }
+tpt-cambium-archive = { path = "crates/tpt-cambium-archive" }
+tpt-cambium = { path = "apps/tpt-cambium" }
+clap = { version = "4", features = ["derive"] }
+
+# Common third-party deps, version-pinned once for the whole workspace.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+anyhow = "1"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["ws"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+once_cell = "1"
+futures = "0.3"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[profile.release]
+opt-level = 2
+lto = "thin"

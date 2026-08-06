@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-cambium-hive"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Coordination: labor/task tracking for TPT Cambium."
+
+[dependencies]
+serde = { workspace = true }
+tpt-cambium-core = { workspace = true }

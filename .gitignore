@@ -1,0 +1,21 @@
+# Build artifacts
+/target
+**/target
+
+# Rust
+Cargo.lock.bak
+*.rs.bk
+
+# Model weights — content-addressed, fetched out-of-band (see docs/MODEL_FETCH.md)
+/models
+**/*.gguf
+
+# Archive content blobs (also content-addressed)
+/archive/content
+*.cambium-archive
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/

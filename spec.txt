@@ -1,0 +1,166 @@
+  Thing
+Name
+Brand
+TPT
+Project
+TPT Cambium
+Repo / workspace root
+tpt-cambium
+Library crate prefix
+tpt-cambium-
+Node daemon
+crate tpt-cambium → binary cambium
+Gateway
+crate tpt-cambium-gateway → binary cambium-gateway
+CLI
+crate tpt-cambium-cli → binary cambium-cli
+Core / mesh / intel / archive
+tpt-cambium-core, -mesh, -intel, -archive
+Domain crates
+tpt-cambium-grid, -well, -garden, -forge, -clinic, -patch
+Coordination
+tpt-cambium-council, -hive, -ledger
+Federation
+tpt-cambium-fed, -beacon
+Frontend
+tpt-cambium-ui (Leptos → WASM)
+Firmware
+tpt-cambium-fw-esp32, tpt-cambium-fw-riscv
+(The daemon binary is the short cambium for ergonomics while the package keeps the brand — set via [[bin]] name = "cambium". Flip it to tpt-cambium if you prefer strict consistency.)
+TPT Cambium — Comprehensive Design Document
+Revision: v0.4 · Status: design / pre-scaffold · Brand: TPT
+Scope: A local-first, offline, community-owned operating system for self-sufficient Wilds nodes.
+Changelog
+v0.4 — Crate prefix set to tpt-cambium; daemon binary cambium; naming cascade finalized across repo, crates, and binaries.
+v0.3 — Two-tier ESP32/RISC-V hardware; AI + frontend in Rust; WASM/scripting extension ladder with ORACLE-assisted authoring.
+1. Context & Motivation — the transition we're designing for
+TPT Cambium exists because of a specific predicted sequence. Its properties are direct responses to it.
+Phase
+What happens
+Design consequence
+1 · The Ramp
+Humanoid robots mass-produce; companies automate themselves first
+Assume hyper-abundant hardware, collapsing software assumptions
+2 · The Cascade
+Job loss → no spending → deflationary spiral ("permanent depression")
+System must function with no consumer economy / no money
+3 · Tax Base Evaporates
+UBI unfundable; capital flees; goods ~free; solar portable
+No reliance on state infra, cloud, or fiat; self-sufficient by default
+4 · The Data Wall
+Human data runs out; synthetic data takes over
+Humans aren't a data source; value shifts to meaning/community
+5 · The Shrinking Enclave
+Apex blinds itself; machines maintain machines
+Don't depend on the Apex stack; own everything locally
+6 · The Wilds
+Decentralized high-tech subsistence communities
+This is the target environment.
+Crossing the Chasm: the dangerous gap between Phase 2 and Phase 6. TPT Cambium is a lifeboat for that crossing.
+2. Thesis & Constitution
+A local-first, offline-capable, community-owned OS for self-sufficient nodes — where a dozen people, solar panels, a 3D printer, and a local AI can run their own survival without renting anything from the cloud.
+Non-negotiable principles:
+Offline by default — works with zero internet, indefinitely.
+Own your stack — open source, inspectable, no subscriptions, no lock-in.
+Runs on scraps — low-power commodity hardware, solar-friendly.
+Data sovereignty — community owns its data; encrypted, portable.
+Graceful degradation — no single point of failure.
+Repairable & teachable — a newcomer can understand, fix, extend it.
+Federated, not centralized — peers cooperate; no node rules another.
+3. System Architecture
+3.1 Hardware — two tiers
+Tier
+Hardware
+Role
+Rust stack
+Edge
+ESP32-S3 / ESP32-C6 (RISC-V), Bouffalo BL616, WCH CH32V
+Sensors, actuators, LoRa/WiFi/Thread mesh, printer control
+no_std + esp-hal / embassy
+Brain
+RISC-V SBC (StarFive VisionFive 2, Milk-V, LicheePi 4A)
+cambium, ORACLE, Archive, gateway, frontend
+std Linux + axum + inference + Leptos
+3.2 Software layers
+L6 FEDERATION    node-to-node cooperation, mutual aid, knowledge exchange
+L5 COORDINATION  governance, labor, local economy
+L4 DOMAIN APPS   energy, water, food, fabrication, health, repair
+L3 INTELLIGENCE  ORACLE (local AI) + EYES (vision) + authoring assistant
+L2 DATA          local-first store, sync, identity, the Archive
+L1 MESH          offline networking, discovery, transport
+L0 HARDWARE      edge MCUs, sensors, solar, printers, cameras, RISC-V brain
+Load-bearing pieces: tpt-cambium-mesh (nervous system) and tpt-cambium-archive (memory).
+4. Module Catalog
+Foundation — tpt-cambium-mesh (offline networking), tpt-cambium-core (SYNC/CRDT + IDENTITY), tpt-cambium-archive (survival knowledge base).
+Intelligence — tpt-cambium-intel: ORACLE (local Rust AI assistant; RAG over the Archive; also the authoring assistant) and EYES (local vision models).
+Domain apps (organs) — tpt-cambium-grid (energy), -well (water), -garden (food), -forge (fabrication), -clinic (health), -patch (repair).
+Coordination — tpt-cambium-council (governance), -hive (labor/tasks), -ledger (mutual credit / local economy).
+Federation — tpt-cambium-fed (node-to-node exchange), -beacon (emergency/mutual aid).
+5. Intelligence Layer — AI in Rust
+LLM inference: OpenAI-compatible local server (mistral.rs, Ollama, or llama.cpp llama-server) reached over HTTP; best RISC-V Vector (RVV) path. Runs GGUF-quantized models.
+Pure-Rust option: candle for embeddings + vision.
+Vision (EYES): ort (ONNX) or candle + YOLO-family.
+RAG: embeddings + local vector store over the Archive, so a small model feels smart.
+Reality check: target 1B–3B quantized models; benchmark the RISC-V board early.
+6. Extension Model (casual-first, AI-authored)
+The ladder — ORACLE steers users to the lowest sufficient rung:
+Declarative DSL/config — most casual, safest, auditable.
+rhai scripting — flexible, interpreted, sandboxed, no compile step.
+WASM plugin (wasmtime) — perf/complex logic, capability-sandboxed.
+Authoring loop: user states intent in plain language → ORACLE drafts at the lowest sufficient rung → explains it line-by-line + offers dry-run → on approval installs with capability-based permissions → ORACLE can debug/improve/explain existing extensions.
+Guardrails are non-negotiable: capability sandboxing + dry-run + human approval + prefer-DSL.
+7. Implementation — one Rust monorepo
+
+tpt-cambium/
+├─ Cargo.toml              # [workspace]
+├─ justfile                # per-target build orchestration
+├─ deny.toml               # cargo-deny: license + dep policy
+├─ crates/
+│  ├─ tpt-cambium-core/    # types, store/sync, identity
+│  ├─ tpt-cambium-mesh/
+│  ├─ tpt-cambium-intel/   # ai / rag / vision
+│  ├─ tpt-cambium-archive/
+│  ├─ domains/             # tpt-cambium-grid, -well, -garden, -forge, -clinic, -patch
+│  ├─ coord/               # tpt-cambium-council, -hive, -ledger
+│  └─ federation/          # tpt-cambium-fed, -beacon
+├─ apps/
+│  ├─ tpt-cambium/         # daemon → binary `cambium`
+│  ├─ tpt-cambium-gateway/
+│  └─ tpt-cambium-cli/
+├─ frontend/               # tpt-cambium-ui (Leptos → wasm32)
+├─ firmware/               # tpt-cambium-fw-esp32, tpt-cambium-fw-riscv
+├─ plugins/                # example WASM plugins, rhai scripts, DSL schemas
+└─ models/                 # GGUF weights — NOT in git; fetched/LFS, content-addressed
+
+Multiple target triples: wasm32-unknown-unknown (frontend), ESP32 (via espup), RISC-V MCU + SBC. Wrap with just/cargo-make. Keep firmware/ as a sub-workspace.
+Single daemon, many crates: one cambium hosts domain modules in-process; feature flags trim minimal nodes. Enforce layering (domains depend on tpt-cambium-core, not each other) via CI.
+Naming rule: crate names use hyphens (tpt-cambium-core); import paths use underscores (tpt_cambium_core).
+Frontend: Leptos (fine-grained reactive, WASM) over WebSockets; Dioxus as the alternative.
+8. Hard Problems & Mitigations
+Problem
+Mitigation
+Offline sync without corruption
+CRDTs (automerge/yrs) + gossip over mesh
+Networking with no internet
+WiFi-mesh + LoRa (Meshtastic), store-and-forward
+AI on low power
+Small quantized model + RAG; compute only when sun is up
+Power scarcity
+Duty-cycling, solar-aware scheduling, shed non-essential work
+RISC-V AI maturity
+llama.cpp RVV today; candle catching up; benchmark early
+AI writing host code
+Capability sandbox + dry-run + approval + prefer-DSL
+9. Roadmap
+Phase 0 — Seed Node: one RISC-V brain running cambium + ORACLE (RAG over a tiny Archive) + Leptos chat UI; prove "offline AI assistant is useful."
+Phase 1 — Nervous system: tpt-cambium-mesh + sync + identity across 2–3 devices; add one ESP32 sensor node.
+Phase 2 — tpt-cambium-grid (energy): first organ; teaches sensor integration.
+Phase 3 — -garden + -forge: node begins physically reproducing itself.
+Phase 4 — full Archive + extension ladder (ORACLE-authoring live).
+Phase 5 — -council + -ledger.
+Phase 6 — -fed + -beacon.
+10. Watch-outs
+RISC-V inference perf/maturity — validate on real hardware first.
+ESP32 can't run the LLM — keep thinking on the brain.
+Keep model weights + Archive out of git (content-addressed).
+The project must stay open-source & community-governed; it survives by being copied everywhere, not owned.

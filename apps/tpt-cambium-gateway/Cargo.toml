@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-cambium-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "TPT Cambium gateway: axum HTTP/WebSocket server exposing the daemon to the frontend."
+default-run = "cambium-gateway"
+
+[[bin]]
+name = "cambium-gateway"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tpt-cambium = { workspace = true }

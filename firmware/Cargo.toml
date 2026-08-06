@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[workspace]
+resolver = "2"
+members = ["tpt-cambium-fw-esp32", "tpt-cambium-fw-riscv"]

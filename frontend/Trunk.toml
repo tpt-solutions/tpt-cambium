@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+address = "0.0.0.0"
+port = 3000

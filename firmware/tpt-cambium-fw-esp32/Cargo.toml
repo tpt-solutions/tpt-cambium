@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-cambium-fw-esp32"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["TPT Solutions"]
+description = "TPT Cambium ESP32-S3/C6 edge firmware (no_std + esp-hal/embassy)."
+publish = false
+
+# Phase 2 adds esp-hal / embassy and targets riscv32imc-esp-espidf.
+[dependencies]
