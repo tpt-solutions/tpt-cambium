@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "tpt-cambium-ext"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Extension ladder: DSL / rhai / wasm plugins with capability sandboxing (TPT Cambium)."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+toml = "0.8"
+tpt-cambium-core = { workspace = true }
+rhai = { version = "1", optional = true }
+wasmtime = { version = "20", optional = true }
+
+[features]
+default = []
+# Rung 2: sandboxed rhai scripting.
+rhai = ["dep:rhai"]
+# Rung 3: capability-sandboxed wasm plugins.
+wasm = ["dep:wasmtime"]

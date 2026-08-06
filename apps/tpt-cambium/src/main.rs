@@ -2,7 +2,7 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::io::Write;
-use tpt_cambium::{run_http, Host, HostConfig};
+use tpt_cambium::{run_http, HostConfig, MeshConfig, Node};
 
 #[derive(Parser)]
 #[command(name = "cambium", version, about = "TPT Cambium brain daemon")]
@@ -15,50 +15,71 @@ struct Cli {
 enum Cmd {
     /// Show this node's identity.
     Identity,
-    /// Show host status.
+    /// Show host + organ + coordination status.
     Status,
     /// Ask ORACLE a single question (RAG over the Archive).
     Ask { prompt: String },
     /// Interactive offline chat with ORACLE.
     Chat,
-    /// Serve the HTTP/WebSocket API (default 0.0.0.0:8080).
+    /// Serve the HTTP/WebSocket API (optionally start the mesh).
     Serve {
         #[arg(long, default_value = "0.0.0.0:8080")]
         addr: String,
+        /// Enable the offline mesh (UDP discovery + gossip).
+        #[arg(long)]
+        mesh: bool,
     },
+}
+
+fn config(mesh: bool) -> HostConfig {
+    let mut config = HostConfig::default();
+    if mesh {
+        config.mesh = Some(MeshConfig {
+            discovery_bind: "0.0.0.0:4747".into(),
+            discovery_broadcast: "255.255.255.255:4747".into(),
+            transport_bind: "0.0.0.0:4748".into(),
+            gossip_broadcast: "255.255.255.255:4748".into(),
+        });
+    }
+    config
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "info".into()),
         )
         .init();
 
     let cli = Cli::parse();
-    let config = HostConfig::default();
 
     match cli.command {
         Cmd::Identity => {
-            let host = Host::open(&config)?;
-            println!("node_id: {}", host.node_id().to_hex());
-            println!("public:  {}", host.identity.public_hex());
+            let node = Node::open(&config(false)).await?;
+            println!("node_id: {}", node.node_id().to_hex());
+            println!("public:  {}", node.host.identity.public_hex());
         }
         Cmd::Status => {
-            let host = Host::open(&config)?;
-            println!("node_id:      {}", host.node_id().to_hex());
-            println!("archive_docs: {}", host.archive.list().len());
-            println!("oracle_model: {}", host.oracle.config().model);
-            println!("oracle_healthy: {}", host.oracle_healthy().await);
+            let node = Node::open(&config(false)).await?;
+            let snap = node.snapshot().await;
+            println!("node_id: {}", snap.node_id);
+            println!("mesh_enabled: {}", snap.mesh_enabled);
+            println!("archive_docs: {}", node.host.archive.list().len());
+            println!("oracle_model: {}", node.host.oracle.config().model);
+            println!("oracle_healthy: {}", node.oracle_healthy().await);
+            println!("proposals: {}", snap.coordination.proposals);
+            println!("tasks: {}", snap.coordination.tasks);
+            println!("ledger_accounts: {}", snap.coordination.ledger_accounts);
         }
         Cmd::Ask { prompt } => {
-            let host = Host::open(&config)?;
-            let reply = host.ask(&prompt).await?;
+            let node = Node::open(&config(false)).await?;
+            let reply = node.ask(&prompt).await?;
             println!("{reply}");
         }
         Cmd::Chat => {
-            let host = Host::open(&config)?;
+            let node = Node::open(&config(false)).await?;
             println!("ORACLE offline chat — type 'exit' to quit");
             let stdin = std::io::stdin();
             loop {
@@ -75,19 +96,16 @@ async fn main() -> Result<()> {
                 if line.is_empty() {
                     continue;
                 }
-                match host.ask(line).await {
+                match node.ask(line).await {
                     Ok(r) => println!("{r}"),
                     Err(e) => eprintln!("error: {e}"),
                 }
             }
         }
-        Cmd::Serve { addr } => {
-            let host = Host::open(&config)?;
-            println!(
-                "cambium online as node {} on {addr}",
-                host.node_id().to_hex()
-            );
-            run_http(host, &addr).await?;
+        Cmd::Serve { addr, mesh } => {
+            let node = Node::open(&config(mesh)).await?;
+            println!("cambium online as node {} on {addr}", node.node_id().to_hex());
+            run_http(node, &addr).await?;
         }
     }
     Ok(())

@@ -2,4 +2,6 @@
 pub mod error;
 pub mod identity;
 pub mod store;
+pub mod sync;
+pub mod trust;
 pub mod types;

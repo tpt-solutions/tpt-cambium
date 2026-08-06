@@ -45,4 +45,8 @@ impl Ledger {
         *self.balances.entry(tx.to).or_default() += tx.amount;
         Ok(())
     }
+
+    pub fn count(&self) -> usize {
+        self.balances.len()
+    }
 }

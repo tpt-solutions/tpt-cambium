@@ -5,8 +5,19 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["TPT Solutions"]
-description = "TPT Cambium ESP32-S3/C6 edge firmware (no_std + esp-hal/embassy)."
+description = "TPT Cambium ESP32-S3/C6 edge firmware (WiFi + sensor report to the gateway)."
 publish = false
 
-# Phase 2 adds esp-hal / embassy and targets riscv32imc-esp-espidf.
+# Build with espup: `cargo +esp build --target <riscv32imc|xtensa-esp32s3>-esp-espidf -p tpt-cambium-fw-esp32`
+# The `bin-start` feature lets esp-idf-svc provide the Rust entry point.
 [dependencies]
+esp-idf-svc = { version = "0.48", features = ["bin-start"] }
+esp-idf-sys = { version = "0.34", features = ["bin-start"] }
+embedded-svc = "0.26"
+anyhow = "1"
+log = "0.4"
+serde_json = "1"
+
+[[bin]]
+name = "tpt-cambium-fw-esp32"
+path = "src/main.rs"

@@ -11,7 +11,7 @@ use sha2::{Digest, Sha256};
 pub const NODE_ID_LEN: usize = 32;
 
 /// A stable, content-derived identifier for a node (SHA-256 of the public key).
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct NodeId([u8; NODE_ID_LEN]);
 
 impl NodeId {

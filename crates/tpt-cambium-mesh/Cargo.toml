@@ -10,6 +10,8 @@ description = "Offline mesh networking: discovery, transport, and store-and-forw
 
 [dependencies]
 serde = { workspace = true }
-thiserror = { workspace = true }
+serde_json = { workspace = true }
 anyhow = { workspace = true }
+tokio = { workspace = true }
+chrono = { workspace = true }
 tpt-cambium-core = { workspace = true }

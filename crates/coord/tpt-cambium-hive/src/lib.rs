@@ -55,4 +55,8 @@ impl Hive {
     pub fn by_status(&self, status: TaskStatus) -> Vec<&Task> {
         self.tasks.values().filter(|t| t.status == status).collect()
     }
+
+    pub fn count(&self) -> usize {
+        self.tasks.len()
+    }
 }

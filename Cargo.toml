@@ -21,6 +21,7 @@ members = [
     "crates/coord/tpt-cambium-ledger",
     "crates/federation/tpt-cambium-fed",
     "crates/federation/tpt-cambium-beacon",
+    "crates/ext/tpt-cambium-ext",
     "apps/tpt-cambium",
     "apps/tpt-cambium-gateway",
     "apps/tpt-cambium-cli",
@@ -39,6 +40,18 @@ tpt-cambium-core = { path = "crates/tpt-cambium-core" }
 tpt-cambium-mesh = { path = "crates/tpt-cambium-mesh" }
 tpt-cambium-intel = { path = "crates/tpt-cambium-intel" }
 tpt-cambium-archive = { path = "crates/tpt-cambium-archive" }
+tpt-cambium-grid = { path = "crates/domains/tpt-cambium-grid" }
+tpt-cambium-well = { path = "crates/domains/tpt-cambium-well" }
+tpt-cambium-garden = { path = "crates/domains/tpt-cambium-garden" }
+tpt-cambium-forge = { path = "crates/domains/tpt-cambium-forge" }
+tpt-cambium-clinic = { path = "crates/domains/tpt-cambium-clinic" }
+tpt-cambium-patch = { path = "crates/domains/tpt-cambium-patch" }
+tpt-cambium-council = { path = "crates/coord/tpt-cambium-council" }
+tpt-cambium-hive = { path = "crates/coord/tpt-cambium-hive" }
+tpt-cambium-ledger = { path = "crates/coord/tpt-cambium-ledger" }
+tpt-cambium-fed = { path = "crates/federation/tpt-cambium-fed" }
+tpt-cambium-beacon = { path = "crates/federation/tpt-cambium-beacon" }
+tpt-cambium-ext = { path = "crates/ext/tpt-cambium-ext" }
 tpt-cambium = { path = "apps/tpt-cambium" }
 clap = { version = "4", features = ["derive"] }
 

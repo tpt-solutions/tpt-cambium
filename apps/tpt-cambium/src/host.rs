@@ -10,6 +10,14 @@ use tpt_cambium_intel::eyes::{Eyes, StubVision};
 use tpt_cambium_intel::oracle::{Message, Oracle, OracleConfig};
 use tpt_cambium_intel::rag::{LocalEmbedder, RagStore};
 
+#[derive(Clone, Debug)]
+pub struct MeshConfig {
+    pub discovery_bind: String,
+    pub discovery_broadcast: String,
+    pub transport_bind: String,
+    pub gossip_broadcast: String,
+}
+
 const IDENTITY_FILE: &str = "identity.json";
 
 #[derive(Clone, Debug)]
@@ -18,6 +26,7 @@ pub struct HostConfig {
     pub data_dir: PathBuf,
     /// ORACLE inference server configuration.
     pub oracle: OracleConfig,
+    pub mesh: Option<MeshConfig>,
 }
 
 impl Default for HostConfig {
@@ -28,6 +37,7 @@ impl Default for HostConfig {
         HostConfig {
             data_dir,
             oracle: OracleConfig::default(),
+            mesh: None,
         }
     }
 }
